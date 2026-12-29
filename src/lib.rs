@@ -1,4 +1,4 @@
-//! Template library for OpenBackbone Rust projects.
+//! Template library for `OpenBackbone` Rust projects.
 
 pub mod constant;
 
@@ -18,6 +18,10 @@ pub struct CliArguments {
 }
 
 /// Builds a greeting line for the given non-empty target name.
+///
+/// # Errors
+///
+/// Returns an error if `target` is empty after trimming whitespace.
 pub fn build_greeting(target: &str) -> Result<String, String> {
     let trimmed = target.trim();
     if trimmed.is_empty() {
@@ -27,6 +31,10 @@ pub fn build_greeting(target: &str) -> Result<String, String> {
 }
 
 /// Runs the CLI command and writes output into `writer`.
+///
+/// # Errors
+///
+/// Returns an error if the target is invalid or writing to `writer` fails.
 pub fn run_cli(arguments: &CliArguments, writer: &mut dyn Write) -> Result<(), String> {
     let output = build_greeting(&arguments.target)?;
     writer
