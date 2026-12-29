@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Smoke-tests the built container image passed as $1.
+image="$1"
+docker run --rm "$image" --help >/dev/null
