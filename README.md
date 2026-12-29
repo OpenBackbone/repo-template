@@ -21,6 +21,6 @@ cd <name>
 ```
 
 For container services, move `templates/Dockerfile.example` to `Dockerfile`,
-`templates/container-smoke.sh.example` to `scripts/container-smoke.sh`, and
 `templates/publish-container.yml.example` to
-`.github/workflows/publish-container.yml`.
+`.github/workflows/publish-container.yml`, and run
+`mkdir -p scripts && mv templates/container-smoke.sh.example scripts/container-smoke.sh`.

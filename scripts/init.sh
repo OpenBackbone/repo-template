@@ -17,6 +17,23 @@ fi
 
 crate_name="${repo_name//-/_}"
 
+# Reject Rust strict and reserved keywords so `use <crate_name>::...` compiles.
+case "$crate_name" in
+  as|async|await|break|const|continue|crate|dyn|else|enum|extern|false|fn|for|gen|if|impl|in|let|loop|match|mod|move|mut|pub|ref|return|self|static|struct|super|trait|true|type|unsafe|use|where|while|abstract|become|box|do|final|macro|override|priv|try|typeof|unsized|virtual|yield)
+    echo "error: '${crate_name}' is a Rust keyword and cannot be used as a crate name" >&2
+    exit 2
+    ;;
+esac
+
+script_path="$(cd "$(dirname "$0")" && pwd)/$(basename "$0")"
+repo_root="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$repo_root"
+
+if [ ! -f Cargo.toml ] || ! grep -q '^name = "repo-template"$' Cargo.toml; then
+  echo "error: ${repo_root}/Cargo.toml does not look like an uninitialized repo-template" >&2
+  exit 1
+fi
+
 files=(
   Cargo.toml
   README.md
@@ -28,7 +45,13 @@ files=(
 )
 
 for file in "${files[@]}"; do
-  [ -f "$file" ] || continue
+  if [ ! -f "$file" ]; then
+    echo "error: expected template file missing: ${file}" >&2
+    exit 1
+  fi
+done
+
+for file in "${files[@]}"; do
   REPO_NAME="$repo_name" CRATE_NAME="$crate_name" python3 - "$file" <<'EOF'
 import os, pathlib, sys
 path = pathlib.Path(sys.argv[1])
@@ -41,6 +64,6 @@ done
 
 cargo generate-lockfile
 cargo test --locked
-rm -f "$0"
-rmdir scripts 2>/dev/null || true
+rm -f "$script_path"
+rmdir "$repo_root/scripts" 2>/dev/null || true
 echo "Initialized ${repo_name} (crate ${crate_name})."
