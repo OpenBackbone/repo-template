@@ -1,0 +1,23 @@
+name: publish-container
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: publish-container-${{ github.ref }}
+  cancel-in-progress: false
+
+# Reusable workflow is pinned to a commit SHA in OpenBackbone/.github.
+jobs:
+  publish:
+    uses: OpenBackbone/.github/.github/workflows/container-publish.yml@60664506019a59b2e1cc246a83e255402e6aaa90
+    with:
+      image: ghcr.io/openbackbone/repo-template
+      smoke-script: scripts/container-smoke.sh

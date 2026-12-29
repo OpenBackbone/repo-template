@@ -1,0 +1,18 @@
+# syntax=docker/dockerfile:1
+
+FROM rust:1-slim-bookworm AS build
+WORKDIR /src
+COPY Cargo.toml Cargo.lock ./
+COPY src ./src
+RUN cargo build --release --locked \
+    && install -m 0755 target/release/repo-template /usr/local/bin/repo-template
+
+FROM debian:bookworm-slim
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd --system --uid 10001 --no-create-home --shell /usr/sbin/nologin app
+COPY --from=build /usr/local/bin/repo-template /usr/local/bin/repo-template
+USER app
+ENTRYPOINT ["/usr/local/bin/repo-template"]
+CMD ["--help"]
